@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIL RIG</title>
+<style>
+:root{--bg:#EEF1F6;--card:#fff;--ink:#14213D;--mute:#667088;--line:#DCE1EB;--blue:#1F3A8A;--gold:#F4B400;--up:#E5483A;--down:#5B6CFF;--ok:#1E9E6A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,"Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1040px;margin:auto;display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;cursor:pointer;white-space:nowrap}
+.logo i{font-style:normal;background:var(--gold);color:var(--ink);padding:1px 7px;border-radius:6px;margin-right:6px}
+.search{flex:1;min-width:160px;border:0;border-radius:20px;padding:8px 16px;background:#fff}
+.me{background:rgba(255,255,255,.15);border:0;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer;white-space:nowrap;font-size:14px}
+.me:hover{background:rgba(255,255,255,.24)}
+select.lang{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:7px 10px;cursor:pointer;font-size:14px}
+select.lang option{color:var(--ink);background:#fff}
+main{max-width:1040px;margin:auto;padding:16px;display:grid;grid-template-columns:220px 1fr;gap:16px}
+aside{position:sticky;top:70px;align-self:start}
+.cats{background:var(--card);border-radius:12px;padding:8px;border:1px solid var(--line)}
+.cat{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer}
+.cat:hover{background:var(--bg)}.cat.on{background:var(--blue);color:#fff}
+.btn{background:var(--gold);color:var(--ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.full{width:100%;margin-bottom:12px}
+.btn.ghost{background:none;border:1px solid var(--line);font-weight:500}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.danger{background:var(--up);color:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:20px;cursor:pointer}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.post{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.post:hover{border-color:#B7C0D4}
+.vote{width:52px;background:#F7F8FB;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;flex:none}
+.vote button{border:0;background:none;cursor:pointer;font-size:16px;color:var(--mute);line-height:1;padding:4px 8px;border-radius:6px}
+.vote button:hover{background:var(--line)}
+.vote .u.on{color:var(--up)}.vote .d.on{color:var(--down)}
+.vote b{font-size:15px}
+.body{padding:12px 16px;flex:1;min-width:0;cursor:pointer}
+.body.static{cursor:default}
+.meta{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{background:#E4E9F6;color:var(--blue);border-radius:6px;padding:0 8px;font-weight:600}
+.senior{background:var(--gold);color:var(--ink);border-radius:6px;padding:0 7px;font-weight:700;font-size:12px}
+.best{background:var(--ok);color:#fff;border-radius:6px;padding:0 7px;font-weight:700;font-size:12px}
+.uid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#EEF1F6;color:#3B4660;padding:1px 6px;border-radius:5px}
+.banbadge{background:#FDECEA;color:var(--up);border-radius:6px;padding:1px 7px;font-weight:700;font-size:12px}
+h2{margin:4px 0;font-size:19px;line-height:1.3}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
+.snip{color:#3B4660;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reply{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;margin-bottom:10px;display:flex;overflow:hidden}
+.reply.s{border-left-color:var(--gold)}.reply.b{border-left-color:var(--ok)}
+.acts{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.link{border:0;background:none;color:var(--blue);cursor:pointer;padding:0;font-weight:600;font-size:13px}
+textarea,input.f,select.f{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;margin:4px 0 10px}
+textarea{min-height:90px;resize:vertical}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.empty{text-align:center;color:var(--mute);padding:40px 16px}
+.modal{position:fixed;inset:0;background:rgba(20,33,61,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.show{display:flex}
+.dlg{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
+.dlg h3{margin:0 0 10px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.back{margin-bottom:10px}
+.link.del{color:var(--up)}
+#adm.on{background:var(--up)}
+.adminbar{background:#FDECEA;color:#9B2B20;border:1px solid #F5C2BC;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ban-notice{background:#FDECEA;color:#9B2B20;border:1px solid #F5C2BC;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.u-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.u-row:last-child{border-bottom:none}
+.inline-form{display:flex;gap:8px;margin-bottom:12px}
+.inline-form input{margin:0;flex:1}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{position:static}.cats{display:flex;overflow-x:auto;gap:4px}.cat{white-space:nowrap;width:auto}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo" onclick="go('')"><i>BIL</i>RIG</div>
+  <input class="search" id="q" oninput="render()">
+  <select class="lang" id="langSel" aria-label="Language" onchange="setLang(this.value)">
+    <option value="ru">RU</option>
+    <option value="kk">ҚАЗ</option>
+    <option value="en">EN</option>
+  </select>
+  <button class="me" id="usersBtn" style="display:none" onclick="openUsersModal()"></button>
+  <button class="me" id="adm" onclick="toggleAdmin()"></button>
+  <button class="me" id="me" onclick="openProfile()"></button>
+</div></header>
+
+<main>
+  <aside>
+    <button class="btn full" id="newBtn" onclick="openNew()"></button>
+    <div class="cats" id="cats"></div>
+  </aside>
+  <section id="view"></section>
+</main>
+
+<div class="modal" id="mNew"><div class="dlg">
+  <h3 id="mNewTitle"></h3>
+  <label><span id="lblCat"></span><select class="f" id="nCat"></select></label>
+  <label><span id="lblTitle"></span><input class="f" id="nTitle" maxlength="120"></label>
+  <label><span id="lblText"></span><textarea id="nText"></textarea></label>
+  <div class="row">
+    <button class="btn ghost" id="btnCancelNew" onclick="closeM('mNew')"></button>
+    <button class="btn" id="btnPublish" onclick="saveThread()"></button>
+  </div>
+</div></div>
+
+<div class="modal" id="mProf"><div class="dlg">
+  <h3 id="mProfTitle"></h3>
+  <div class="meta" style="margin-bottom:10px"><span id="lblYourId"></span> <span class="uid" id="pIdVal">—</span></div>
+  <label><span id="lblName"></span><input class="f" id="pName" maxlength="24"></label>
+  <label><span id="lblClass"></span><select class="f" id="pClass"></select></label>
+  <div class="row">
+    <button class="btn ghost" id="btnCancelProf" onclick="closeM('mProf')"></button>
+    <button class="btn" id="btnSaveProf" onclick="saveProfile()"></button>
+  </div>
+</div></div>
+
+<div class="modal" id="mUsers"><div class="dlg">
+  <h3 id="mUsersTitle"></h3>
+  <div class="inline-form">
+    <input class="f" id="banIdInput" placeholder="ID">
+    <button class="btn danger sm" id="btnBanById" onclick="banFromInput()"></button>
+  </div>
+  <div id="usersList"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost" id="btnCloseUsers" onclick="closeM('mUsers')"></button>
+  </div>
+</div></div>
+
+<script>
+const CAT_KEYS=['all','study','olympiads','admission','lyceum','other'];
+const CLASSES=['7','8','9','10','11'];
+const KEY='bil_forum_v2';
+const LEGACY_KEY='bil_forum_v1';
+const ADMIN_PASS='bilrig2026';
+
+const I18N={
+  ru:{
+    search:'Поиск по темам…',
+    newThread:'+ Создать тему',
+    admin:'Админ',
+    adminOn:'Админ ✓ (выйти)',
+    usersBtn:'Пользователи и бан',
+    login:'Войти',
+    clsShort:'кл.',
+    gradeSuffix:'класс',
+    senior:'Старшеклассник',
+    best:'Лучший ответ',
+    hasBest:'Есть лучший ответ',
+    tabNew:'Новые',
+    tabTop:'Популярные',
+    emptyThreads:'Тем пока нет. Задайте первый вопрос!',
+    repliesCount:'Ответы',
+    noReplies:'Пока никто не ответил. Знаете ответ — напишите первым.',
+    back:'← Назад к темам',
+    yourReply:'Ваш ответ',
+    replyPh:'Помогите разобраться. Чем понятнее объяснение, тем лучше.',
+    replyBtn:'Ответить',
+    markBest:'✓ Отметить как лучший',
+    delThread:'Удалить тему',
+    delReply:'Удалить ответ',
+    banUser:'Заблокировать',
+    unbanUser:'Разблокировать',
+    bannedBadge:'Заблокирован',
+    adminBar:'Режим администратора активен. Вы можете удалять сообщения и блокировать аккаунты по ID.',
+    userBannedNotice:'Ваш аккаунт (ID: {id}) заблокирован администратором. Создание тем и отправка ответов недоступны.',
+    mNewTitle:'Новая тема',
+    lblCat:'Раздел',
+    lblTitle:'Вопрос',
+    titlePh:'Коротко: о чём вопрос?',
+    lblText:'Подробности',
+    textPh:'Опишите, что именно непонятно',
+    cancel:'Отмена',
+    publish:'Опубликовать',
+    mProfTitle:'Ваш профиль',
+    yourId:'Ваш ID:',
+    lblName:'Имя или ник',
+    lblClass:'Класс',
+    save:'Сохранить',
+    mUsersTitle:'Управление пользователями (по ID)',
+    banIdPh:'Введите ID пользователя (например, u-101)',
+    banByIdBtn:'Заблокировать ID',
+    close:'Закрыть',
+    noUsers:'Зарегистрированных пользователей пока нет.',
+    adminPrompt:'Пароль администратора:',
+    wrongPass:'Неверный пароль',
+    confirmDelThread:'Удалить тему и все ответы в ней?',
+    confirmDelReply:'Удалить этот ответ?',
+    justNow:'только что',
+    minAgo:'мин назад',
+    hAgo:'ч назад',
+    dAgo:'дн назад',
+    voteUp:'За',
+    voteDown:'Против',
+    cats:{all:'Все',study:'Учёба',olympiads:'Олимпиады',admission:'Поступление',lyceum:'Жизнь лицея',other:'Другое'}
+  },
+  kk:{
+    search:'Тақырыптар бойынша іздеу…',
+    newThread:'+ Жаңа тақырып',
+    admin:'Әкімші',
+    adminOn:'Әкімші ✓ (шығу)',
+    usersBtn:'Пайдаланушылар және бұғаттау',
+    login:'Кіру',
+    clsShort:'сын.',
+    gradeSuffix:'сынып',
+    senior:'Жоғары сынып оқушысы',
+    best:'Үздік жауап',
+    hasBest:'Үздік жауап бар',
+    tabNew:'Жаңалары',
+    tabTop:'Танымалдары',
+    emptyThreads:'Әзірге тақырыптар жоқ. Бірінші сұрақты қойыңыз!',
+    repliesCount:'Жауаптар',
+    noReplies:'Әзірге ешкім жауап берген жоқ. Жауабын білсеңіз — бірінші болып жазыңыз.',
+    back:'← Тақырыптарға оралу',
+    yourReply:'Сіздің жауабыңыз',
+    replyPh:'Түсінуге көмектесіңіз. Неғұрлым түсінікті болса, соғұрлым жақсы.',
+    replyBtn:'Жауап беру',
+    markBest:'✓ Үздік деп белгілеу',
+    delThread:'Тақырыпты өшіру',
+    delReply:'Жауапты өшіру',
+    banUser:'Бұғаттау',
+    unbanUser:'Бұғаттан шығару',
+    bannedBadge:'Бұғатталған',
+    adminBar:'Әкімші режимі қосулы. Хабарламаларды өшіріп, аккаунттарды ID бойынша бұғаттай аласыз.',
+    userBannedNotice:'Сіздің аккаунтыңыз (ID: {id}) әкімші тарапынан бұғатталған. Тақырып ашу және жауап жазу мүмкін емес.',
+    mNewTitle:'Жаңа тақырып',
+    lblCat:'Бөлім',
+    lblTitle:'Сұрақ',
+    titlePh:'Қысқаша: сұрақ не туралы?',
+    lblText:'Толығырақ',
+    textPh:'Не нәрсе түсініксіз екенін жазыңыз',
+    cancel:'Болдырмау',
+    publish:'Жариялау',
+    mProfTitle:'Сіздің профиліңіз',
+    yourId:'Сіздің ID:',
+    lblName:'Аты немесе лақап аты',
+    lblClass:'Сынып',
+    save:'Сақтау',
+    mUsersTitle:'Пайдаланушыларды басқару (ID бойынша)',
+    banIdPh:'Пайдаланушы ID-ін енгізіңіз (мысалы, u-101)',
+    banByIdBtn:'ID бұғаттау',
+    close:'Жабу',
+    noUsers:'Тіркелген пайдаланушылар әзірге жоқ.',
+    adminPrompt:'Әкімші құпиясөзі:',
+    wrongPass:'Құпиясөз қате',
+    confirmDelThread:'Тақырыпты және ондағы барлық жауапты өшіру керек пе?',
+    confirmDelReply:'Бұл жауапты өшіру керек пе?',
+    justNow:'дәл қазір',
+    minAgo:'мин бұрын',
+    hAgo:'сағ бұрын',
+    dAgo:'күн бұрын',
+    voteUp:'Қолдаймын',
+    voteDown:'Қарсымын',
+    cats:{all:'Барлығы',study:'Оқу',olympiads:'Олимпиадалар',admission:'Оқуға түсу',lyceum:'Лицей өмірі',other:'Басқа'}
+  },
+  en:{
+    search:'Search topics…',
+    newThread:'+ New topic',
+    admin:'Admin',
+    adminOn:'Admin ✓ (exit)',
+    usersBtn:'Users & Bans',
+    login:'Sign in',
+    clsShort:'gr.',
+    gradeSuffix:'grade',
+    senior:'Upperclassman',
+    best:'Best answer',
+    hasBest:'Has best answer',
+    tabNew:'New',
+    tabTop:'Top',
+    emptyThreads:'No topics yet. Ask the first question!',
+    repliesCount:'Replies',
+    noReplies:'No replies yet. Know the answer? Be the first to reply.',
+    back:'← Back to topics',
+    yourReply:'Your reply',
+    replyPh:'Help clear things up. The clearer the explanation, the better.',
+    replyBtn:'Reply',
+    markBest:'✓ Mark as best',
+    delThread:'Delete topic',
+    delReply:'Delete reply',
+    banUser:'Ban account',
+    unbanUser:'Unban account',
+    bannedBadge:'Banned',
+    adminBar:'Admin mode active. You can delete posts/replies and ban user accounts by ID.',
+    userBannedNotice:'Your account (ID: {id}) is banned by an administrator. Creating topics and posting replies are disabled.',
+    mNewTitle:'New topic',
+    lblCat:'Category',
+    lblTitle:'Question',
+    titlePh:'Briefly: what is the question?',
+    lblText:'Details',
+    textPh:'Describe what is unclear',
+    cancel:'Cancel',
+    publish:'Publish',
+    mProfTitle:'Your profile',
+    yourId:'Your ID:',
+    lblName:'Name or nickname',
+    lblClass:'Grade',
+    save:'Save',
+    mUsersTitle:'Manage users (by ID)',
+    banIdPh:'Enter user ID (e.g. u-101)',
+    banByIdBtn:'Ban ID',
+    close:'Close',
+    noUsers:'No registered users yet.',
+    adminPrompt:'Admin password:',
+    wrongPass:'Incorrect password',
+    confirmDelThread:'Delete this topic and all replies in it?',
+    confirmDelReply:'Delete this reply?',
+    justNow:'just now',
+    minAgo:'m ago',
+    hAgo:'h ago',
+    dAgo:'d ago',
+    voteUp:'Upvote',
+    voteDown:'Downvote',
+    cats:{all:'All',study:'Study',olympiads:'Olympiads',admission:'Admissions',lyceum:'Lyceum life',other:'Other'}
+  }
+};
+
+const now=Date.now(),H=36e5;
+const seed=()=>({
+  lang:'ru',
+  user:null,
+  users:{
+    'u-101':{id:'u-101',name:'Алина',cls:'9'},
+    'u-102':{id:'u-102',name:'Тимур',cls:'11'},
+    'u-103':{id:'u-103',name:'Дана',cls:'10'},
+    'u-104':{id:'u-104',name:'Ерлан',cls:'10'},
+    'u-105':{id:'u-105',name:'Мадина',cls:'11'},
+    'u-106':{id:'u-106',name:'Совет учеников',cls:'11'}
+  },
+  bannedIds:[],
+  threads:[
+    {id:1,cat:'olympiads',title:'С чего начать подготовку к олимпиаде по информатике?',text:'Я в 9 классе, программирую на Python. Какие сайты и темы изучать в первую очередь?',author:'Алина',authorId:'u-101',cls:'9',t:now-5*H,v:12,my:0,replies:[
+      {id:11,author:'Тимур',authorId:'u-102',cls:'11',text:'Начни с acm.timus.ru и codeforces (задачи уровня A–B). Параллельно освой сортировки, двоичный поиск и массивы префиксных сумм.',t:now-4*H,v:8,my:0},
+      {id:12,author:'Дана',authorId:'u-103',cls:'10',text:'Добавлю: решай по 2–3 задачи в день, главное регулярность.',t:now-3*H,v:3,my:0}],best:11},
+    {id:2,cat:'study',title:'Как понять тему «Производная» по математике?',text:'Объясняют быстро, на примерах не успеваю. Подскажите, как разобраться.',author:'Ерлан',authorId:'u-104',cls:'10',t:now-26*H,v:5,my:0,replies:[]},
+    {id:3,cat:'admission',title:'Какие документы нужны для подачи на грант?',text:'Кто уже проходил, расскажите по шагам, что и когда подавать.',author:'Мадина',authorId:'u-105',cls:'11',t:now-50*H,v:9,my:0,replies:[]},
+    {id:4,cat:'lyceum',title:'Идеи для школьного мероприятия в декабре',text:'Давайте соберём идеи, что можно организовать всем лицеем.',author:'Совет учеников',authorId:'u-106',cls:'11',t:now-70*H,v:15,my:0,replies:[]}
+  ]
+});
+
+function migrateCat(c){
+  const map={'Все':'all','Учёба':'study','Олимпиады':'olympiads','Поступление':'admission','Жизнь лицея':'lyceum','Другое':'other'};
+  return CAT_KEYS.includes(c)?c:(map[c]||'other');
+}
+
+function loadState(){
+  let raw=null;
+  try{raw=JSON.parse(localStorage.getItem(KEY)||'null')||JSON.parse(localStorage.getItem(LEGACY_KEY)||'null')}catch(e){}
+  const base=seed();
+  if(!raw)return base;
+  const st={
+    lang:I18N[raw.lang]?raw.lang:'ru',
+    user:raw.user||null,
+    users:raw.users&&typeof raw.users==='object'?raw.users:{...base.users},
+    bannedIds:Array.isArray(raw.bannedIds)?raw.bannedIds:[],
+    threads:Array.isArray(raw.threads)?raw.threads.map(t=>({
+      ...t,
+      cat:migrateCat(t.cat),
+      authorId:t.authorId||null,
+      replies:Array.isArray(t.replies)?t.replies.map(r=>({...r,authorId:r.authorId||null})):[]
+    })):base.threads
+  };
+  if(st.user){
+    if(!st.user.id)st.user.id='u-'+Math.floor(1000+Math.random()*9000);
+    st.users[st.user.id]={id:st.user.id,name:st.user.name,cls:st.user.cls};
+  }
+  return st;
+}
+
+let S=loadState();
+let cat='all',sort='new',open=null,uid=100;
+const t=(k,vars={})=>{
+  let str=(I18N[S.lang]&&I18N[S.lang][k])||I18N.ru[k]||k;
+  for(const [vk,vv] of Object.entries(vars))str=str.replaceAll('{'+vk+'}',vv);
+  return str;
+};
+const catLabel=k=>(I18N[S.lang]&&I18N[S.lang].cats[k])||I18N.ru.cats[k]||k;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isSenior=c=>c==='10'||c==='11';
+const isBanned=id=>Boolean(id&&S.bannedIds.includes(id));
+const ago=t0=>{
+  const m=Math.floor((Date.now()-t0)/6e4);
+  if(m<1)return t('justNow');
+  if(m<60)return m+' '+t('minAgo');
+  const h=Math.floor(m/60);
+  if(h<24)return h+' '+t('hAgo');
+  return Math.floor(h/24)+' '+t('dAgo');
+};
+const badge=c=>isSenior(c)?`<span class="senior">${esc(t('senior'))}</span>`:'';
+const banTag=id=>isBanned(id)?`<span class="banbadge">${esc(t('bannedBadge'))}</span>`:'';
+const idTag=id=>id?`<span class="uid">${esc(id)}</span>`:'';
+const who=(a,c,id)=>`<b>${esc(a)}</b> ${idTag(id)}· ${esc(c)} ${esc(t('gradeSuffix'))} ${badge(c)}${banTag(id)}`;
+
+function setLang(l){
+  if(!I18N[l])return;
+  S.lang=l;
+  document.documentElement.lang=l;
+  save();
+  applyStaticTranslations();
+  render();
+}
+
+function applyStaticTranslations(){
+  $('langSel').value=S.lang;
+  $('q').placeholder=t('search');
+  $('newBtn').textContent=t('newThread');
+  $('usersBtn').textContent=t('usersBtn');
+  $('mNewTitle').textContent=t('mNewTitle');
+  $('lblCat').textContent=t('lblCat');
+  $('lblTitle').textContent=t('lblTitle');
+  $('nTitle').placeholder=t('titlePh');
+  $('lblText').textContent=t('lblText');
+  $('nText').placeholder=t('textPh');
+  $('btnCancelNew').textContent=t('cancel');
+  $('btnPublish').textContent=t('publish');
+  $('mProfTitle').textContent=t('mProfTitle');
+  $('lblYourId').textContent=t('yourId');
+  $('lblName').textContent=t('lblName');
+  $('lblClass').textContent=t('lblClass');
+  $('btnCancelProf').textContent=t('cancel');
+  $('btnSaveProf').textContent=t('save');
+  $('mUsersTitle').textContent=t('mUsersTitle');
+  $('banIdInput').placeholder=t('banIdPh');
+  $('btnBanById').textContent=t('banByIdBtn');
+  $('btnCloseUsers').textContent=t('close');
+}
+
+function go(id){open=id||null;render();scrollTo(0,0)}
+function setCat(c){cat=c;open=null;render()}
+function setSort(s){sort=s;render()}
+function vote(kind,tid,rid,dir){
+  const th=S.threads.find(x=>x.id===tid);
+  const o=rid?th.replies.find(r=>r.id===rid):th;
+  const was=o.my;o.my=was===dir?0:dir;o.v+=o.my-was;save();render()
+}
+function voteBox(kind,tid,rid,o){
+  const a=rid?`${tid},${rid}`:`${tid},0`;
+  return `<div class="vote"><button class="u ${o.my===1?'on':''}" aria-label="${esc(t('voteUp'))}" onclick="event.stopPropagation();vote('${kind}',${a},1)">▲</button><b>${o.v}</b><button class="d ${o.my===-1?'on':''}" aria-label="${esc(t('voteDown'))}" onclick="event.stopPropagation();vote('${kind}',${a},-1)">▼</button></div>`
+}
+
+let admin=false;
+function toggleAdmin(){
+  if(admin){admin=false;return render()}
+  const p=prompt(t('adminPrompt'));
+  if(p===null)return;
+  if(p===ADMIN_PASS){admin=true;render()}else alert(t('wrongPass'))
+}
+function delThread(id){
+  if(!confirm(t('confirmDelThread')))return;
+  S.threads=S.threads.filter(x=>x.id!==id);open=null;save();render()
+}
+function delReply(tid,rid){
+  if(!confirm(t('confirmDelReply')))return;
+  const th=S.threads.find(x=>x.id===tid);
+  th.replies=th.replies.filter(r=>r.id!==rid);if(th.best===rid)th.best=null;save();render()
+}
+function toggleBan(targetId){
+  if(!admin||!targetId)return;
+  const idx=S.bannedIds.indexOf(targetId);
+  if(idx>=0)S.bannedIds.splice(idx,1);
+  else S.bannedIds.push(targetId);
+  if(!S.users[targetId])S.users[targetId]={id:targetId,name:targetId,cls:'—'};
+  save();
+  render();
+  if($('mUsers').classList.contains('show'))renderUsersModal();
+}
+function banFromInput(){
+  const val=$('banIdInput').value.trim();
+  if(!val){$('banIdInput').focus();return}
+  if(!S.bannedIds.includes(val))S.bannedIds.push(val);
+  if(!S.users[val])S.users[val]={id:val,name:val,cls:'—'};
+  $('banIdInput').value='';
+  save();
+  render();
+  renderUsersModal();
+}
+function openUsersModal(){
+  if(!admin)return;
+  renderUsersModal();
+  $('mUsers').classList.add('show');
+  $('banIdInput').focus();
+}
+function renderUsersModal(){
+  const list=Object.values(S.users);
+  if(!list.length){
+    $('usersList').innerHTML=`<div class="empty">${esc(t('noUsers'))}</div>`;
+    return;
+  }
+  $('usersList').innerHTML=list.map(u=>{
+    const banned=isBanned(u.id);
+    return `<div class="u-row">
+      <div>
+        <span class="uid">${esc(u.id)}</span>
+        <b>${esc(u.name)}</b>
+        <span class="meta" style="display:inline">· ${esc(u.cls)} ${esc(t('gradeSuffix'))}</span>
+        ${banned?` ${banTag(u.id)}`:''}
+      </div>
+      <button class="btn sm ${banned?'ghost':'danger'}" onclick="toggleBan('${esc(u.id)}')">${esc(banned?t('unbanUser'):t('banUser'))}</button>
+    </div>`;
+  }).join('');
+}
+function adminActionBtns(authorId){
+  if(!admin||!authorId)return '';
+  const banned=isBanned(authorId);
+  return `<button class="link ${banned?'':'del'}" onclick="event.stopPropagation();toggleBan('${esc(authorId)}')">${esc(banned?t('unbanUser'):t('banUser'))}</button>`;
+}
+
+function render(){
+  $('adm').textContent=admin?t('adminOn'):t('admin');
+  $('adm').classList.toggle('on',admin);
+  $('usersBtn').style.display=admin?'':'none';
+  if(S.user){
+    const bTxt=isBanned(S.user.id)?` · ${t('bannedBadge')}`:'';
+    $('me').textContent=`${S.user.name} (${S.user.id}) · ${S.user.cls} ${t('clsShort')}${bTxt}`;
+  }else{
+    $('me').textContent=t('login');
+  }
+
+  $('cats').innerHTML=CAT_KEYS.map(k=>`<button class="cat ${k===cat?'on':''}" onclick="setCat('${k}')">${esc(catLabel(k))}</button>`).join('');
+
+  const v=$('view');
+  const adminBanner=admin?`<div class="adminbar"><span>${esc(t('adminBar'))}</span><button class="btn sm ghost" onclick="openUsersModal()">${esc(t('usersBtn'))}</button></div>`:'';
+  const banBanner=(S.user&&isBanned(S.user.id))?`<div class="ban-notice">${esc(t('userBannedNotice',{id:S.user.id}))}</div>`:'';
+
+  if(open){return renderThread(v,adminBanner,banBanner)}
+
+  const q=$('q').value.trim().toLowerCase();
+  let list=S.threads.filter(th=>(cat==='all'||th.cat===cat)&&(!q||(th.title+th.text).toLowerCase().includes(q)));
+  list.sort((a,b)=>sort==='new'?b.t-a.t:b.v-a.v);
+
+  let h=adminBanner+banBanner+`<div class="tabs">
+    <button class="tab ${sort==='new'?'on':''}" onclick="setSort('new')">${esc(t('tabNew'))}</button>
+    <button class="tab ${sort==='top'?'on':''}" onclick="setSort('top')">${esc(t('tabTop'))}</button>
+  </div>`;
+
+  if(!list.length)h+=`<div class="empty">${esc(t('emptyThreads'))}</div>`;
+  h+=list.map(th=>`<article class="post">${voteBox('t',th.id,0,th)}<div class="body" onclick="go(${th.id})">
+    <div class="meta"><span class="tag">${esc(catLabel(th.cat))}</span>${who(th.author,th.cls,th.authorId)}<span>${ago(th.t)}</span></div>
+    <h2>${esc(th.title)}</h2><div class="snip">${esc(th.text)}</div>
+    <div class="meta" style="margin-top:6px">💬 ${th.replies.length} ${th.best?`<span class="best">${esc(t('hasBest'))}</span>`:''}
+    ${admin?`<button class="link del" onclick="event.stopPropagation();delThread(${th.id})">${esc(t('delThread'))}</button>${adminActionBtns(th.authorId)}`:''}</div></div></article>`).join('');
+  v.innerHTML=h;
+}
+
+function renderThread(v,adminBanner,banBanner){
+  const th=S.threads.find(x=>x.id===open);
+  if(!th){open=null;return render()}
+  const mine=Boolean(S.user&&((th.authorId&&th.authorId===S.user.id)||(!th.authorId&&S.user.name===th.author)));
+  const reps=[...th.replies].sort((a,b)=>(b.id===th.best)-(a.id===th.best)||b.v-a.v);
+  const canReply=!(S.user&&isBanned(S.user.id));
+
+  v.innerHTML=`${adminBanner}${banBanner}<button class="btn ghost back" onclick="go('')">${esc(t('back'))}</button>
+  <article class="post">${voteBox('t',th.id,0,th)}<div class="body static">
+    <div class="meta"><span class="tag">${esc(catLabel(th.cat))}</span>${who(th.author,th.cls,th.authorId)}<span>${ago(th.t)}</span></div>
+    <h2>${esc(th.title)}</h2><div class="text">${esc(th.text)}</div>
+    ${admin?`<div class="acts"><button class="link del" onclick="delThread(${th.id})">${esc(t('delThread'))}</button>${adminActionBtns(th.authorId)}</div>`:''}</div></article>
+  ${canReply?`<div class="box"><b>${esc(t('yourReply'))}</b><textarea id="rText" placeholder="${esc(t('replyPh'))}"></textarea>
+  <button class="btn" onclick="addReply(${th.id})">${esc(t('replyBtn'))}</button></div>`:''}
+  <h3>${esc(t('repliesCount'))}: ${th.replies.length}</h3>
+  ${th.replies.length?'':`<div class="empty">${esc(t('noReplies'))}</div>`}
+  ${reps.map(r=>`<div class="reply ${r.id===th.best?'b':isSenior(r.cls)?'s':''}">${voteBox('r',th.id,r.id,r)}<div class="body static">
+    <div class="meta">${who(r.author,r.cls,r.authorId)}<span>${ago(r.t)}</span>${r.id===th.best?`<span class="best">${esc(t('best'))}</span>`:''}</div>
+    <div class="text">${esc(r.text)}</div>
+    <div class="acts">${mine&&r.id!==th.best?`<button class="link" onclick="setBest(${th.id},${r.id})">${esc(t('markBest'))}</button>`:''}
+    ${admin?`<button class="link del" onclick="delReply(${th.id},${r.id})">${esc(t('delReply'))}</button>${adminActionBtns(r.authorId)}`:''}</div></div></div>`).join('')}`;
+}
+
+function needUser(){
+  if(!S.user){openProfile();return false}
+  if(isBanned(S.user.id)){render();return false}
+  return true;
+}
+function addReply(tid){
+  if(!needUser())return;
+  const txt=$('rText').value.trim();if(!txt){$('rText').focus();return}
+  S.threads.find(x=>x.id===tid).replies.push({
+    id:++uid+Date.now()%1e6,
+    author:S.user.name,
+    authorId:S.user.id,
+    cls:S.user.cls,
+    text:txt,
+    t:Date.now(),
+    v:0,
+    my:0
+  });
+  save();render()
+}
+function setBest(tid,rid){S.threads.find(x=>x.id===tid).best=rid;save();render()}
+function openNew(){
+  if(!needUser())return;
+  $('nCat').innerHTML=CAT_KEYS.slice(1).map(k=>`<option value="${k}" ${k===cat?'selected':''}>${esc(catLabel(k))}</option>`).join('');
+  $('nTitle').value='';$('nText').value='';$('mNew').classList.add('show');$('nTitle').focus()
+}
+function saveThread(){
+  if(!needUser())return;
+  const title=$('nTitle').value.trim(),text=$('nText').value.trim();
+  if(!title){$('nTitle').focus();return}
+  S.threads.unshift({
+    id:Date.now(),
+    cat:$('nCat').value,
+    title,
+    text,
+    author:S.user.name,
+    authorId:S.user.id,
+    cls:S.user.cls,
+    t:Date.now(),
+    v:0,
+    my:0,
+    replies:[]
+  });
+  save();closeM('mNew');cat='all';sort='new';open=null;render()
+}
+function openProfile(){
+  const previewId=S.user&&S.user.id?S.user.id:'u-'+Math.floor(1000+Math.random()*9000);
+  $('pIdVal').textContent=previewId;
+  $('pClass').innerHTML=CLASSES.map(c=>`<option value="${c}" ${S.user&&S.user.cls===c?'selected':''}>${esc(c)} ${esc(t('gradeSuffix'))}</option>`).join('');
+  $('pName').value=S.user?S.user.name:'';
+  $('mProf').classList.add('show');
+  $('pName').focus();
+}
+function saveProfile(){
+  const n=$('pName').value.trim();if(!n){$('pName').focus();return}
+  const id=$('pIdVal').textContent.trim()||('u-'+Math.floor(1000+Math.random()*9000));
+  S.user={id,name:n,cls:$('pClass').value};
+  S.users[id]={id,name:n,cls:$('pClass').value};
+  save();closeM('mProf');render()
+}
+function closeM(id){$(id).classList.remove('show')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+
+applyStaticTranslations();
+render();
+</script>
+</body>
+</html>
